@@ -1,0 +1,34 @@
+# ==============================================================================
+# REGISTRO DE CAMBIOS DEL REPOSITORIO (LexxusHD/Test)
+# ==============================================================================
+# Formato obligatorio para cada entrada nueva (agregar siempre al final):
+#
+# [YYYY-MM-DD HH:MM UTC] | Autor: <usuario o colaborador>
+# Petición: <resumen breve de lo que pidió el usuario>
+# Cambios: <detalle concreto de lo que se hizo>
+# Archivos: <archivos creados, modificados o eliminados>
+# ------------------------------------------------------------------------------
+
+[2026-12-16 03:43 UTC] | Autor: LexHD
+Petición: Inicialización del repositorio Test.
+Cambios: Se creó el archivo inicial del repositorio.
+Archivos: + test1
+------------------------------------------------------------------------------
+
+[2026-12-16 03:56 UTC] | Autor: Antigravity (solicitud de LexxusHD)
+Petición: Crear dentro del repositorio una página para llevar el conteo de cuántas veces se pelea una pareja y subirla a la raíz del repo.
+Cambios: Se creó la aplicación web "Tregua" (HTML5, CSS y JS sin dependencias) con contador principal, suma rápida (+1) con deshacer, bitácora con filtros, reconciliaciones, vista de patrones, respaldo JSON, pruebas unitarias y documentación.
+Archivos: + index.html, + css/styles.css, + js/store.js, + js/stats.js, + js/app.js, + tests/logic.test.js, + README.md
+------------------------------------------------------------------------------
+
+[2026-12-16 04:04 UTC] | Autor: LexHD / Antigravity
+Petición: Configurar el repositorio con GitHub Pages en su versión gratuita para abrir la página mediante un enlace público.
+Cambios: Se eliminó el dominio personalizado (CNAME), se agregó .nojekyll para servir archivos estáticos directamente y se verificó el despliegue en https://lexxushd.github.io/Test/ desde la rama main (/).
+Archivos: + .nojekyll
+------------------------------------------------------------------------------
+
+[2026-12-16 04:31 UTC] | Autor: Antigravity (solicitud de LexxusHD)
+Petición: Crear un archivo .log que guarde todos los cambios según las peticiones y que siempre registre cualquier modificación futura al entrar al repositorio.
+Cambios: Se creó cambios.log con el historial inicial del proyecto y se añadió la regla permanente del repositorio en AGENTS.md para que Antigravity registre automáticamente cada modificación futura.
+Archivos: + cambios.log, + AGENTS.md
+------------------------------------------------------------------------------
