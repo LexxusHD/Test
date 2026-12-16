@@ -21,6 +21,7 @@
     query: ''
   };
   let currentSpotlight = null;
+  let currentQuickPair = null;
   let calmTimer = {
     minutes: 10,
     remainingSeconds: 600,
@@ -38,6 +39,16 @@
     panelPatrones: document.getElementById('panel-patrones'),
     panelIdeas: document.getElementById('panel-ideas'),
     btnOpenSettings: document.getElementById('btn-open-settings'),
+
+    quickIdeasBanner: document.getElementById('quick-ideas-banner'),
+    quickIdeasKicker: document.getElementById('quick-ideas-kicker'),
+    quickIdeasReason: document.getElementById('quick-ideas-reason'),
+    quickCalmTitle: document.getElementById('quick-calm-title'),
+    quickCalmTip: document.getElementById('quick-calm-tip'),
+    quickFunTitle: document.getElementById('quick-fun-title'),
+    quickFunTip: document.getElementById('quick-fun-tip'),
+    btnQuickIdeasShuffle: document.getElementById('btn-quick-ideas-shuffle'),
+    btnGoIdeas: document.getElementById('btn-go-ideas'),
 
     coupleSubtitle: document.getElementById('couple-subtitle'),
     totalFightsCount: document.getElementById('total-fights-count'),
@@ -739,12 +750,50 @@
     renderSpotlight();
   }
 
+  function renderQuickIdeasBanner() {
+    if (!Ideas || !el.quickIdeasBanner) return;
+
+    if (!currentQuickPair) {
+      currentQuickPair = Ideas.getQuickPairSuggestions(appState);
+    }
+
+    const { calmIdea, funIdea, hasPending, reason } = currentQuickPair;
+    if (!calmIdea || !funIdea) return;
+
+    el.quickIdeasBanner.classList.toggle('is-alert', Boolean(hasPending));
+    el.quickIdeasKicker.textContent = hasPending
+      ? 'Recomendación tras la pelea'
+      : 'Ideas para cuidar su relación';
+    el.quickIdeasReason.textContent = reason;
+    el.quickCalmTitle.textContent = `${calmIdea.title} (${calmIdea.duration})`;
+    el.quickCalmTip.textContent = calmIdea.tip;
+    el.quickFunTitle.textContent = `${funIdea.title} (${funIdea.duration})`;
+    el.quickFunTip.textContent = funIdea.summary;
+  }
+
+  function shuffleQuickIdeasBanner() {
+    if (!Ideas) return;
+    const prevCalmId = currentQuickPair && currentQuickPair.calmIdea ? currentQuickPair.calmIdea.id : '';
+    const prevFunId = currentQuickPair && currentQuickPair.funIdea ? currentQuickPair.funIdea.id : '';
+    const base = Ideas.getQuickPairSuggestions(appState, prevCalmId, prevFunId);
+    const nextCalm = Ideas.pickRandomIdea('calm', prevCalmId) || base.calmIdea;
+    const nextFun = Ideas.pickRandomIdea('fun', prevFunId) || base.funIdea;
+    currentQuickPair = {
+      ...base,
+      calmIdea: nextCalm,
+      funIdea: nextFun
+    };
+    renderQuickIdeasBanner();
+  }
+
   function renderAll() {
     syncCoupleLabels();
     renderHero();
     renderBitacora();
     renderPatrones();
     currentSpotlight = null;
+    currentQuickPair = null;
+    renderQuickIdeasBanner();
     renderIdeas();
     renderCalmTimer();
   }
@@ -859,8 +908,14 @@
 
     showToast(`Pelea #${newTotal} registrada`, [
       {
-        label: 'Añadir detalles',
+        label: 'Ver ideas',
         accent: true,
+        onClick: () => {
+          switchTab('ideas');
+        }
+      },
+      {
+        label: 'Detalles',
         onClick: () => {
           const target = appState.fights.find((f) => f.id === createdId);
           if (target) openFightModal(target);
@@ -906,7 +961,15 @@
       persistState();
       el.modalFight.close();
       renderAll();
-      showToast('Pelea registrada en la bitácora');
+      showToast('Pelea registrada · Actualizamos las recomendaciones', [
+        {
+          label: 'Ver ideas',
+          accent: true,
+          onClick: () => {
+            switchTab('ideas');
+          }
+        }
+      ]);
     }
   }
 
@@ -1069,6 +1132,12 @@
     el.tabPatrones.addEventListener('click', () => switchTab('patrones'));
     if (el.tabIdeas) {
       el.tabIdeas.addEventListener('click', () => switchTab('ideas'));
+    }
+    if (el.btnQuickIdeasShuffle) {
+      el.btnQuickIdeasShuffle.addEventListener('click', shuffleQuickIdeasBanner);
+    }
+    if (el.btnGoIdeas) {
+      el.btnGoIdeas.addEventListener('click', () => switchTab('ideas'));
     }
 
     // Ideas & calm timer events
