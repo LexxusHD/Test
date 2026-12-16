@@ -288,6 +288,61 @@
     };
   }
 
+  function getQuickPairSuggestions(state, excludeCalmId = '', excludeFunId = '') {
+    const fights = state && Array.isArray(state.fights) ? state.fights : [];
+    const pendingFights = fights
+      .filter((f) => !f.resolved)
+      .slice()
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+    const latestFight =
+      pendingFights[0] ||
+      fights
+        .slice()
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0] ||
+      null;
+
+    const calmPool = filterIdeas(IDEAS, { mode: 'calm' });
+    const funPool = filterIdeas(IDEAS, { mode: 'fun' });
+
+    const matchCategory = latestFight && latestFight.category ? latestFight.category : '';
+
+    const calmMatching = calmPool.filter(
+      (i) =>
+        i.id !== excludeCalmId &&
+        matchCategory &&
+        Array.isArray(i.relatedCategories) &&
+        i.relatedCategories.includes(matchCategory)
+    );
+    const calmFallback = calmPool.filter((i) => i.id !== excludeCalmId);
+    const calmIdea = calmMatching[0] || calmFallback[0] || calmPool[0];
+
+    const funMatching = funPool.filter(
+      (i) =>
+        i.id !== excludeFunId &&
+        matchCategory &&
+        Array.isArray(i.relatedCategories) &&
+        i.relatedCategories.includes(matchCategory)
+    );
+    const funFallback = funPool.filter((i) => i.id !== excludeFunId);
+    const funIdea = funMatching[0] || funFallback[0] || funPool[0];
+
+    const hasPending = pendingFights.length > 0;
+    const reason = hasPending
+      ? pendingFights.length === 1
+        ? 'Tienen 1 pelea pendiente: aquí tienen un paso para calmarse y un plan para reconectar.'
+        : `Tienen ${pendingFights.length} peleas pendientes: empiecen bajando la tensión y luego compartan un buen momento.`
+      : 'Todo está en calma: les dejamos un consejo preventivo y una actividad para disfrutar juntos.';
+
+    return {
+      calmIdea,
+      funIdea,
+      hasPending,
+      pendingCount: pendingFights.length,
+      reason
+    };
+  }
+
   function formatCountdown(totalSeconds) {
     const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
     const mins = Math.floor(safe / 60);
@@ -303,6 +358,7 @@
     filterIdeas,
     pickRandomIdea,
     getContextualSuggestion,
+    getQuickPairSuggestions,
     formatCountdown
   };
 });

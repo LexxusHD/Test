@@ -380,6 +380,17 @@ test('TreguaIdeas filtra por modo, lugar y búsqueda sin tildes, y da sugerencia
   const randomPicked = Ideas.pickRandomIdea('calm', calmOnly[0].id, () => 0);
   assert.notEqual(randomPicked.id, calmOnly[0].id);
 
+  // Quick pair returns both a calm recommendation and a fun activity
+  const quickPending = Ideas.getQuickPairSuggestions(pendingState);
+  assert.equal(quickPending.hasPending, true);
+  assert.equal(quickPending.calmIdea.mode, 'calm');
+  assert.equal(quickPending.funIdea.mode, 'fun');
+
+  const quickCalm = Ideas.getQuickPairSuggestions(resolvedState);
+  assert.equal(quickCalm.hasPending, false);
+  assert.equal(quickCalm.calmIdea.mode, 'calm');
+  assert.equal(quickCalm.funIdea.mode, 'fun');
+
   // Countdown formatting
   assert.equal(Ideas.formatCountdown(600), '10:00');
   assert.equal(Ideas.formatCountdown(65), '01:05');
