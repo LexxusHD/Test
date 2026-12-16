@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tregua — Contador de peleas en pareja</title>
+    <meta
+      name="description"
+      content="Bitácora privada y clara para llevar el conteo de peleas en pareja, registrar motivos, celebrar reconciliaciones y observar patrones."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='%23c6512f'/%3E%3Ccircle cx='20' cy='16' r='9' fill='%23467c5c' fill-opacity='0.82'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script defer src="js/store.js"></script>
+    <script defer src="js/stats.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="header-brand-group">
+          <a href="#top" class="brand-mark" id="top">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span>Tregua</span>
+          </a>
+          <button
+            type="button"
+            class="couple-pill"
+            id="btn-edit-couple"
+            title="Editar nombres de la pareja"
+          >
+            Persona 1 &amp; Persona 2
+          </button>
+        </div>
+
+        <div class="header-controls">
+          <nav class="segmented-nav" aria-label="Vistas principales" role="tablist">
+            <button
+              type="button"
+              class="nav-tab"
+              id="tab-bitacora"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-bitacora"
+            >
+              Bitácora
+            </button>
+            <button
+              type="button"
+              class="nav-tab"
+              id="tab-patrones"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-patrones"
+            >
+              Patrones
+            </button>
+          </nav>
+
+          <button
+            type="button"
+            class="btn-icon-text"
+            id="btn-open-settings"
+            aria-label="Abrir ajustes y respaldo"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+              />
+            </svg>
+            <span>Ajustes</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <!-- Hero Counter -->
+        <section class="hero-counter" aria-labelledby="page-title">
+          <p class="hero-kicker" id="couple-subtitle">Persona 1 y Persona 2</p>
+          <h1 class="hero-title" id="page-title">Conteo de peleas</h1>
+
+          <div class="counter-display">
+            <span class="counter-number" id="total-fights-count">0</span>
+            <span class="counter-caption" id="total-fights-label">peleas registradas</span>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="btn-log-fight">
+              <span aria-hidden="true">+</span>
+              <span>Registrar pelea</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-quick-add">
+              Suma rápida (+1)
+            </button>
+          </div>
+
+          <div class="summary-strip" aria-label="Resumen de convivencia">
+            <div class="summary-item">
+              <span class="summary-label">Días en paz</span>
+              <span class="summary-value is-peace" id="peace-streak-value">Sin registros</span>
+              <span class="summary-subtext" id="peace-record-text">
+                Registra una fecha o primer evento
+              </span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Este mes</span>
+              <span class="summary-value" id="month-fights-value">0</span>
+              <span class="summary-subtext" id="month-trend-text">Sin peleas el mes pasado</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Reconciliadas</span>
+              <span class="summary-value" id="resolved-ratio-value">—</span>
+              <span class="summary-subtext" id="resolved-subtext">Sin registros aún</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 1: Bitácora -->
+        <section
+          id="panel-bitacora"
+          role="tabpanel"
+          aria-labelledby="tab-bitacora"
+        >
+          <div class="section-header">
+            <h2 class="section-title">Historial de episodios</h2>
+            <span class="list-meta" id="list-meta">0 registros</span>
+          </div>
+
+          <div class="filter-bar" role="search" aria-label="Filtrar peleas">
+            <div class="search-field">
+              <svg
+                class="search-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <label for="filter-search" class="sr-only">Buscar por motivo o nota</label>
+              <input
+                type="search"
+                id="filter-search"
+                class="input-control"
+                placeholder="Buscar motivo, categoría o nota..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="filter-select-wrap">
+              <label for="filter-category" class="sr-only">Filtrar por categoría</label>
+              <select id="filter-category" class="select-control">
+                <option value="all">Todas las categorías</option>
+              </select>
+            </div>
+
+            <div class="status-pills" role="group" aria-label="Estado de reconciliación">
+              <button
+                type="button"
+                class="status-pill"
+                id="filter-status-all"
+                data-status="all"
+                aria-pressed="true"
+              >
+                Todas
+              </button>
+              <button
+                type="button"
+                class="status-pill"
+                id="filter-status-pending"
+                data-status="pending"
+                aria-pressed="false"
+              >
+                Pendientes
+              </button>
+              <button
+                type="button"
+                class="status-pill"
+                id="filter-status-resolved"
+                data-status="resolved"
+                aria-pressed="false"
+              >
+                Resueltas
+              </button>
+            </div>
+          </div>
+
+          <div class="fights-list" id="fights-list"></div>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <div class="empty-state-icon" aria-hidden="true">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 21s-7-4.35-9.5-8.5A5.5 5.5 0 0 1 12 6.5a5.5 5.5 0 0 1 9.5 6C19 16.65 12 21 12 21z" />
+              </svg>
+            </div>
+            <h3 class="empty-state-title" id="empty-state-title">Todo tranquilo por aquí</h3>
+            <p class="empty-state-text" id="empty-state-text">
+              Todavía no hay peleas registradas. Cuando ocurra un desacuerdo, anótalo para
+              identificar qué se repite y cómo suelen hacer las paces.
+            </p>
+            <div class="empty-state-actions">
+              <button type="button" class="btn btn-subtle btn-sm" id="btn-load-demo">
+                Cargar datos de ejemplo
+              </button>
+              <button type="button" class="btn btn-subtle btn-sm" id="btn-clear-filters" hidden>
+                Limpiar filtros
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 2: Patrones -->
+        <section
+          id="panel-patrones"
+          role="tabpanel"
+          aria-labelledby="tab-patrones"
+          hidden
+        >
+          <div class="empty-state" id="patterns-empty" hidden>
+            <div class="empty-state-icon" aria-hidden="true">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+            </div>
+            <h3 class="empty-state-title">Aún faltan registros para ver patrones</h3>
+            <p class="empty-state-text">
+              En cuanto anoten sus primeros episodios, aquí verán la evolución mensual, los temas más
+              frecuentes y cómo se resuelven.
+            </p>
+            <div class="empty-state-actions">
+              <button type="button" class="btn btn-subtle btn-sm" id="btn-load-demo-patterns">
+                Cargar datos de ejemplo
+              </button>
+            </div>
+          </div>
+
+          <div class="patterns-stack" id="patterns-content">
+            <article class="insight-card">
+              <div class="insight-header">
+                <h2 class="insight-title">Frecuencia de los últimos 6 meses</h2>
+                <p class="insight-subtitle">Evolución mensual de discusiones</p>
+              </div>
+              <div class="monthly-chart" id="monthly-chart" aria-label="Gráfica de peleas por mes"></div>
+            </article>
+
+            <article class="insight-card">
+              <div class="insight-header">
+                <h2 class="insight-title">Motivos más frecuentes</h2>
+                <p class="insight-subtitle">Distribución por categoría</p>
+              </div>
+              <div class="breakdown-list" id="categories-chart"></div>
+            </article>
+
+            <div class="split-insights">
+              <article class="insight-card">
+                <div class="insight-header">
+                  <h2 class="insight-title">Nivel de intensidad</h2>
+                  <p class="insight-subtitle">Sobre el total registrado</p>
+                </div>
+                <div class="breakdown-list" id="intensity-breakdown"></div>
+              </article>
+
+              <article class="insight-card">
+                <div class="insight-header">
+                  <h2 class="insight-title">Quién da el primer paso</h2>
+                  <p class="insight-subtitle">En peleas ya reconciliadas</p>
+                </div>
+                <div class="breakdown-list" id="peacemaker-breakdown"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Tus datos se guardan localmente en este navegador. Nadie más tiene acceso a esta bitácora.</p>
+      </footer>
+    </div>
+
+    <!-- Modal: Registrar / Editar Pelea -->
+    <dialog class="app-dialog" id="modal-fight" aria-labelledby="fight-modal-title">
+      <div class="dialog-surface">
+        <div class="dialog-header">
+          <h2 class="dialog-title" id="fight-modal-title">Registrar pelea</h2>
+          <button
+            type="button"
+            class="btn-close-dialog"
+            id="btn-close-fight-modal"
+            aria-label="Cerrar ventana"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="fight-form" class="form-stack">
+          <input type="hidden" id="fight-id" value="" />
+
+          <div class="form-group">
+            <label for="fight-title" class="form-label">¿Qué pasó?</label>
+            <input
+              type="text"
+              id="fight-title"
+              class="input-control"
+              maxlength="200"
+              placeholder="Ej. Malentendido por los horarios del domingo"
+            />
+            <span class="form-hint">Opcional si prefieres dejar solo el conteo rápido.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="fight-date" class="form-label">Fecha y hora</label>
+            <input type="datetime-local" id="fight-date" class="input-control" required />
+          </div>
+
+          <div class="form-group">
+            <span class="form-label" id="label-category">Categoría</span>
+            <div
+              class="chip-group"
+              id="fight-category-group"
+              role="radiogroup"
+              aria-labelledby="label-category"
+            ></div>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label" id="label-intensity">Intensidad</span>
+            <div
+              class="intensity-group"
+              id="fight-intensity-group"
+              role="radiogroup"
+              aria-labelledby="label-intensity"
+            >
+              <label class="intensity-option">
+                <input type="radio" name="intensity" value="leve" checked />
+                <span>Leve</span>
+              </label>
+              <label class="intensity-option">
+                <input type="radio" name="intensity" value="media" />
+                <span>Media</span>
+              </label>
+              <label class="intensity-option">
+                <input type="radio" name="intensity" value="fuerte" />
+                <span>Fuerte</span>
+              </label>
+            </div>
+          </div>
+
+          <label class="checkbox-row" for="fight-resolved">
+            <input type="checkbox" id="fight-resolved" />
+            <span class="checkbox-label">Ya hicimos las paces</span>
+          </label>
+
+          <div class="reconciliation-box" id="reconciliation-fields" hidden>
+            <div class="form-group">
+              <label for="fight-peacemaker" class="form-label">¿Quién dio el primer paso?</label>
+              <select id="fight-peacemaker" class="select-control">
+                <option value="">Sin especificar</option>
+                <option value="both">Ambos a la vez</option>
+                <option value="a">Persona 1</option>
+                <option value="b">Persona 2</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fight-resolution-note" class="form-label">
+                ¿Cómo se resolvió o qué acordaron?
+              </label>
+              <textarea
+                id="fight-resolution-note"
+                class="textarea-control"
+                rows="3"
+                maxlength="600"
+                placeholder="Ej. Hablamos después de cenar y acordamos avisarnos antes."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="dialog-actions">
+            <button type="button" class="btn btn-subtle" id="btn-cancel-fight">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-fight">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Modal: Ajustes y Respaldo -->
+    <dialog class="app-dialog" id="modal-settings" aria-labelledby="settings-modal-title">
+      <div class="dialog-surface">
+        <div class="dialog-header">
+          <h2 class="dialog-title" id="settings-modal-title">Ajustes de la pareja</h2>
+          <button
+            type="button"
+            class="btn-close-dialog"
+            id="btn-close-settings-modal"
+            aria-label="Cerrar ajustes"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="couple-form" class="form-stack">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="input-partner-a" class="form-label">Nombre 1</label>
+              <input
+                type="text"
+                id="input-partner-a"
+                class="input-control"
+                maxlength="40"
+                placeholder="Persona 1"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="input-partner-b" class="form-label">Nombre 2</label>
+              <input
+                type="text"
+                id="input-partner-b"
+                class="input-control"
+                maxlength="40"
+                placeholder="Persona 2"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-start-date" class="form-label">
+              Fecha de inicio de la relación (opcional)
+            </label>
+            <input type="date" id="input-start-date" class="input-control" />
+            <span class="form-hint">
+              Sirve para calcular los días en paz cuando aún no hay peleas anotadas.
+            </span>
+          </div>
+
+          <div class="dialog-actions">
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-save-couple">
+              Guardar nombres
+            </button>
+          </div>
+        </form>
+
+        <hr class="settings-divider" />
+
+        <div>
+          <h3 class="settings-section-title">Respaldo y datos</h3>
+          <p class="settings-section-desc">
+            Exporta tu historial en JSON para guardarlo o pásalo a otro dispositivo.
+          </p>
+
+          <div class="settings-actions-grid">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json">
+              Exportar respaldo (.json)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-import-json">
+              Importar respaldo
+            </button>
+            <input
+              type="file"
+              id="input-import-file"
+              accept=".json,application/json"
+              class="sr-only"
+            />
+            <button type="button" class="btn btn-subtle btn-sm" id="btn-demo-from-settings">
+              Cargar ejemplo
+            </button>
+            <button type="button" class="btn btn-subtle btn-sm" id="btn-reset-all">
+              Reiniciar todo
+            </button>
+          </div>
+
+          <div class="reset-confirm-box" id="reset-confirm-box" hidden>
+            <p class="reset-confirm-text">
+              Esto borrará todas las peleas y restablecerá los nombres. ¿Confirmas que deseas
+              reiniciar la bitácora?
+            </p>
+            <div class="settings-actions-grid">
+              <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-reset">
+                Sí, borrar todo
+              </button>
+              <button type="button" class="btn btn-subtle btn-sm" id="btn-cancel-reset">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  </body>
+</html>
