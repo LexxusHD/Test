@@ -3,6 +3,7 @@
 
   const Store = window.TreguaStore;
   const Stats = window.TreguaStats;
+  const Ideas = window.TreguaIdeas;
 
   if (!Store || !Stats) return;
 
@@ -14,6 +15,17 @@
     category: 'all',
     status: 'all'
   };
+  let ideaFilters = {
+    mode: 'all',
+    place: 'all',
+    query: ''
+  };
+  let currentSpotlight = null;
+  let calmTimer = {
+    minutes: 10,
+    remainingSeconds: 600,
+    intervalId: null
+  };
   let toastTimer = null;
 
   // DOM References
@@ -21,8 +33,10 @@
     btnEditCouple: document.getElementById('btn-edit-couple'),
     tabBitacora: document.getElementById('tab-bitacora'),
     tabPatrones: document.getElementById('tab-patrones'),
+    tabIdeas: document.getElementById('tab-ideas'),
     panelBitacora: document.getElementById('panel-bitacora'),
     panelPatrones: document.getElementById('panel-patrones'),
+    panelIdeas: document.getElementById('panel-ideas'),
     btnOpenSettings: document.getElementById('btn-open-settings'),
 
     coupleSubtitle: document.getElementById('couple-subtitle'),
@@ -56,6 +70,30 @@
     categoriesChart: document.getElementById('categories-chart'),
     intensityBreakdown: document.getElementById('intensity-breakdown'),
     peacemakerBreakdown: document.getElementById('peacemaker-breakdown'),
+
+    ideaSpotlight: document.getElementById('idea-spotlight'),
+    spotlightKicker: document.getElementById('spotlight-kicker'),
+    spotlightReason: document.getElementById('spotlight-reason'),
+    spotlightTitle: document.getElementById('spotlight-title'),
+    spotlightSummary: document.getElementById('spotlight-summary'),
+    spotlightTip: document.getElementById('spotlight-tip'),
+    spotlightMeta: document.getElementById('spotlight-meta'),
+    btnShuffleIdea: document.getElementById('btn-shuffle-idea'),
+    btnSpotlightDone: document.getElementById('btn-spotlight-done'),
+
+    calmTimerStatus: document.getElementById('calm-timer-status'),
+    calmTimerClock: document.getElementById('calm-timer-clock'),
+    timerPresets: document.querySelectorAll('.timer-preset'),
+    btnTimerToggle: document.getElementById('btn-timer-toggle'),
+    btnTimerReset: document.getElementById('btn-timer-reset'),
+
+    ideasMeta: document.getElementById('ideas-meta'),
+    modePills: document.querySelectorAll('.mode-pill'),
+    ideasSearch: document.getElementById('ideas-search'),
+    ideasPlace: document.getElementById('ideas-place'),
+    ideasGrid: document.getElementById('ideas-grid'),
+    ideasEmpty: document.getElementById('ideas-empty'),
+    btnClearIdeaFilters: document.getElementById('btn-clear-idea-filters'),
 
     modalFight: document.getElementById('modal-fight'),
     fightModalTitle: document.getElementById('fight-modal-title'),
@@ -486,25 +524,254 @@
     }
   }
 
+  function renderSpotlight() {
+    if (!Ideas || !el.ideaSpotlight) return;
+
+    if (!currentSpotlight || !currentSpotlight.idea) {
+      currentSpotlight = Ideas.getContextualSuggestion(appState);
+    }
+
+    const { idea, reason, tone } = currentSpotlight;
+    if (!idea) return;
+
+    const isDone = Array.isArray(appState.completedIdeas) && appState.completedIdeas.includes(idea.id);
+    const isFun = tone === 'fun' || idea.mode === 'fun';
+
+    el.ideaSpotlight.classList.toggle('is-fun', isFun);
+    el.spotlightKicker.textContent = isFun
+      ? 'Sugerencia · Pasar un buen rato'
+      : 'Sugerencia · Calmar la situación';
+    el.spotlightReason.textContent = reason || '';
+    el.spotlightTitle.textContent = idea.title;
+    el.spotlightSummary.textContent = idea.summary;
+    el.spotlightTip.textContent = `Cómo hacerlo: ${idea.tip}`;
+
+    el.spotlightMeta.replaceChildren(
+      createEl('span', 'idea-meta-tag', idea.duration),
+      createEl('span', 'idea-meta-tag', idea.place)
+    );
+
+    el.btnSpotlightDone.dataset.ideaId = idea.id;
+    el.btnSpotlightDone.textContent = isDone ? '✓ Ya la hicimos' : 'Marcar como hecha';
+    el.btnSpotlightDone.classList.toggle('is-done', isDone);
+  }
+
+  function renderIdeas() {
+    if (!Ideas || !el.ideasGrid) return;
+
+    renderSpotlight();
+
+    const allIdeas = Ideas.getAllIdeas();
+    const completedSet = new Set(appState.completedIdeas || []);
+    const filtered = Ideas.filterIdeas(allIdeas, ideaFilters);
+
+    const doneCount = allIdeas.filter((i) => completedSet.has(i.id)).length;
+    el.ideasMeta.textContent =
+      filtered.length === allIdeas.length
+        ? `${doneCount} de ${allIdeas.length} probadas`
+        : `Mostrando ${filtered.length} · ${doneCount} probadas`;
+
+    el.ideasGrid.replaceChildren();
+
+    if (filtered.length === 0) {
+      el.ideasEmpty.hidden = false;
+      return;
+    }
+
+    el.ideasEmpty.hidden = true;
+    const frag = document.createDocumentFragment();
+
+    filtered.forEach((idea) => {
+      const isDone = completedSet.has(idea.id);
+      const isCalm = idea.mode === 'calm';
+
+      const card = createEl('article', isDone ? 'idea-card is-done' : 'idea-card');
+      card.dataset.ideaId = idea.id;
+
+      const header = createEl('div', 'idea-card-header');
+      header.appendChild(
+        createEl(
+          'span',
+          isCalm ? 'idea-badge idea-badge-calm' : 'idea-badge idea-badge-fun',
+          isCalm ? 'Calmar la situación' : 'Pasar un buen rato'
+        )
+      );
+      header.appendChild(createEl('span', 'idea-duration', idea.duration));
+      card.appendChild(header);
+
+      card.appendChild(createEl('h3', 'idea-card-title', idea.title));
+      card.appendChild(createEl('p', 'idea-card-summary', idea.summary));
+
+      const tip = createEl('p', 'idea-card-tip');
+      tip.appendChild(createEl('strong', '', 'Consejo: '));
+      tip.appendChild(document.createTextNode(idea.tip));
+      card.appendChild(tip);
+
+      const footer = createEl('div', 'idea-card-footer');
+      footer.appendChild(createEl('span', 'idea-meta-tag', idea.place));
+
+      const doneBtn = createEl(
+        'button',
+        isDone ? 'btn-idea-done is-done' : 'btn-idea-done',
+        isDone ? '✓ Ya la hicimos' : 'Marcar hecha'
+      );
+      doneBtn.type = 'button';
+      doneBtn.dataset.action = 'toggle-idea';
+      doneBtn.dataset.ideaId = idea.id;
+      footer.appendChild(doneBtn);
+
+      card.appendChild(footer);
+      frag.appendChild(card);
+    });
+
+    el.ideasGrid.appendChild(frag);
+  }
+
+  function renderCalmTimer() {
+    if (!Ideas || !el.calmTimerClock) return;
+    el.calmTimerClock.textContent = Ideas.formatCountdown(calmTimer.remainingSeconds);
+    const isRunning = calmTimer.intervalId !== null;
+    if (isRunning) {
+      el.btnTimerToggle.textContent = 'Pausar';
+    } else if (calmTimer.remainingSeconds > 0 && calmTimer.remainingSeconds < calmTimer.minutes * 60) {
+      el.btnTimerToggle.textContent = 'Reanudar';
+    } else {
+      el.btnTimerToggle.textContent = 'Iniciar pausa';
+    }
+
+    el.timerPresets.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.minutes) === calmTimer.minutes));
+    });
+  }
+
+  function stopCalmTimerInterval() {
+    if (calmTimer.intervalId !== null) {
+      clearInterval(calmTimer.intervalId);
+      calmTimer.intervalId = null;
+    }
+  }
+
+  function setCalmTimerMinutes(minutes) {
+    stopCalmTimerInterval();
+    calmTimer.minutes = minutes;
+    calmTimer.remainingSeconds = minutes * 60;
+    if (el.calmTimerStatus) {
+      el.calmTimerStatus.textContent =
+        'Si el ambiente está tenso, acuerden unos minutos de calma antes de seguir hablando.';
+    }
+    renderCalmTimer();
+  }
+
+  function toggleCalmTimer() {
+    if (calmTimer.intervalId !== null) {
+      stopCalmTimerInterval();
+      if (el.calmTimerStatus) {
+        el.calmTimerStatus.textContent = 'Pausa detenida. Pueden reanudarla cuando quieran.';
+      }
+      renderCalmTimer();
+      return;
+    }
+
+    if (calmTimer.remainingSeconds <= 0) {
+      calmTimer.remainingSeconds = calmTimer.minutes * 60;
+    }
+
+    if (el.calmTimerStatus) {
+      el.calmTimerStatus.textContent =
+        'Respiren profundo, tomen agua y dense espacio. Al terminar, retomen con calma.';
+    }
+
+    calmTimer.intervalId = setInterval(() => {
+      calmTimer.remainingSeconds = Math.max(0, calmTimer.remainingSeconds - 1);
+      if (calmTimer.remainingSeconds === 0) {
+        stopCalmTimerInterval();
+        if (el.calmTimerStatus) {
+          el.calmTimerStatus.textContent =
+            'Tiempo de pausa completado. ¿Listos para conversar con más calma?';
+        }
+        showToast('Pausa terminada. Buen momento para retomar con calma.');
+      }
+      renderCalmTimer();
+    }, 1000);
+
+    renderCalmTimer();
+  }
+
+  function toggleIdeaCompleted(ideaId) {
+    if (!ideaId) return;
+    const res = Store.toggleCompletedIdea(appState, ideaId);
+    appState = res.state;
+    persistState();
+    renderIdeas();
+    showToast(
+      res.completed ? 'Actividad marcada como hecha' : 'Actividad quitada de realizadas'
+    );
+  }
+
+  function syncModePills() {
+    el.modePills.forEach((pill) => {
+      pill.setAttribute('aria-pressed', String(pill.dataset.mode === ideaFilters.mode));
+    });
+  }
+
+  function clearIdeaFilters() {
+    ideaFilters = { mode: 'all', place: 'all', query: '' };
+    if (el.ideasSearch) el.ideasSearch.value = '';
+    if (el.ideasPlace) el.ideasPlace.value = 'all';
+    syncModePills();
+    renderIdeas();
+  }
+
+  function shuffleSpotlightIdea() {
+    if (!Ideas) return;
+    const prevId = currentSpotlight && currentSpotlight.idea ? currentSpotlight.idea.id : '';
+    const mode = ideaFilters.mode !== 'all' ? ideaFilters.mode : 'all';
+    const picked = Ideas.pickRandomIdea(mode, prevId);
+    if (!picked) return;
+    currentSpotlight = {
+      idea: picked,
+      tone: picked.mode,
+      reason:
+        picked.mode === 'calm'
+          ? 'Idea al azar para bajar la tensión y escucharse mejor.'
+          : 'Idea al azar para desconectar de la rutina y disfrutar juntos.'
+    };
+    renderSpotlight();
+  }
+
   function renderAll() {
     syncCoupleLabels();
     renderHero();
     renderBitacora();
     renderPatrones();
+    currentSpotlight = null;
+    renderIdeas();
+    renderCalmTimer();
   }
 
   function switchTab(tabName) {
     activeTab = tabName;
     const isBitacora = tabName === 'bitacora';
+    const isPatrones = tabName === 'patrones';
+    const isIdeas = tabName === 'ideas';
 
     el.tabBitacora.setAttribute('aria-selected', String(isBitacora));
-    el.tabPatrones.setAttribute('aria-selected', String(!isBitacora));
+    el.tabPatrones.setAttribute('aria-selected', String(isPatrones));
+    if (el.tabIdeas) {
+      el.tabIdeas.setAttribute('aria-selected', String(isIdeas));
+    }
 
     el.panelBitacora.hidden = !isBitacora;
-    el.panelPatrones.hidden = isBitacora;
+    el.panelPatrones.hidden = !isPatrones;
+    if (el.panelIdeas) {
+      el.panelIdeas.hidden = !isIdeas;
+    }
 
-    if (!isBitacora) {
+    if (isPatrones) {
       renderPatrones();
+    } else if (isIdeas) {
+      renderIdeas();
+      renderCalmTimer();
     }
   }
 
@@ -800,6 +1067,60 @@
   function bindEvents() {
     el.tabBitacora.addEventListener('click', () => switchTab('bitacora'));
     el.tabPatrones.addEventListener('click', () => switchTab('patrones'));
+    if (el.tabIdeas) {
+      el.tabIdeas.addEventListener('click', () => switchTab('ideas'));
+    }
+
+    // Ideas & calm timer events
+    if (el.btnShuffleIdea) {
+      el.btnShuffleIdea.addEventListener('click', shuffleSpotlightIdea);
+    }
+    if (el.btnSpotlightDone) {
+      el.btnSpotlightDone.addEventListener('click', () => {
+        toggleIdeaCompleted(el.btnSpotlightDone.dataset.ideaId);
+      });
+    }
+    if (el.ideasGrid) {
+      el.ideasGrid.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-action="toggle-idea"]');
+        if (!btn) return;
+        toggleIdeaCompleted(btn.dataset.ideaId);
+      });
+    }
+    el.modePills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        ideaFilters.mode = pill.dataset.mode;
+        syncModePills();
+        renderIdeas();
+      });
+    });
+    if (el.ideasSearch) {
+      el.ideasSearch.addEventListener('input', (e) => {
+        ideaFilters.query = e.target.value;
+        renderIdeas();
+      });
+    }
+    if (el.ideasPlace) {
+      el.ideasPlace.addEventListener('change', (e) => {
+        ideaFilters.place = e.target.value;
+        renderIdeas();
+      });
+    }
+    if (el.btnClearIdeaFilters) {
+      el.btnClearIdeaFilters.addEventListener('click', clearIdeaFilters);
+    }
+    el.timerPresets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mins = Number(btn.dataset.minutes);
+        if (mins > 0) setCalmTimerMinutes(mins);
+      });
+    });
+    if (el.btnTimerToggle) {
+      el.btnTimerToggle.addEventListener('click', toggleCalmTimer);
+    }
+    if (el.btnTimerReset) {
+      el.btnTimerReset.addEventListener('click', () => setCalmTimerMinutes(calmTimer.minutes));
+    }
 
     el.btnEditCouple.addEventListener('click', openSettingsModal);
     el.btnOpenSettings.addEventListener('click', openSettingsModal);

@@ -32,3 +32,9 @@ Petición: Crear un archivo .log que guarde todos los cambios según las peticio
 Cambios: Se creó cambios.log con el historial inicial del proyecto y se añadió la regla permanente del repositorio en AGENTS.md para que Antigravity registre automáticamente cada modificación futura.
 Archivos: + cambios.log, + AGENTS.md
 ------------------------------------------------------------------------------
+
+[2026-12-16 04:40 UTC] | Autor: Antigravity
+Petición: Agregar una sección de recomendaciones y actividades en pareja para calmar la situación o pasar un buen rato, registrando los cambios donde corresponda.
+Cambios: Se añadió la pestaña "Ideas" con 16 recomendaciones y actividades divididas entre "Calmar la situación" y "Pasar un buen rato", sugerencia contextual según el estado de la bitácora con botón al azar, temporizador de pausa de 5/10/20 minutos, filtros por objetivo/lugar/búsqueda, guardado de actividades realizadas en localStorage y pruebas unitarias.
+Archivos: + js/ideas.js, ~ js/store.js, ~ js/app.js, ~ index.html, ~ css/styles.css, ~ tests/logic.test.js, ~ README.md, ~ cambios.log
+------------------------------------------------------------------------------

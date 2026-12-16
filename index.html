@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="css/styles.css" />
     <script defer src="js/store.js"></script>
     <script defer src="js/stats.js"></script>
+    <script defer src="js/ideas.js"></script>
     <script defer src="js/app.js"></script>
   </head>
   <body>
@@ -63,6 +64,16 @@
               aria-controls="panel-patrones"
             >
               Patrones
+            </button>
+            <button
+              type="button"
+              class="nav-tab"
+              id="tab-ideas"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-ideas"
+            >
+              Ideas
             </button>
           </nav>
 
@@ -313,6 +324,157 @@
                 </div>
                 <div class="breakdown-list" id="peacemaker-breakdown"></div>
               </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 3: Ideas y recomendaciones -->
+        <section
+          id="panel-ideas"
+          role="tabpanel"
+          aria-labelledby="tab-ideas"
+          hidden
+        >
+          <div class="ideas-stack">
+            <!-- Sugerencia contextual -->
+            <article class="spotlight-card" id="idea-spotlight" aria-live="polite">
+              <div class="spotlight-top">
+                <span class="spotlight-kicker" id="spotlight-kicker">Sugerencia para ahora</span>
+                <button type="button" class="btn btn-subtle btn-sm" id="btn-shuffle-idea">
+                  Otra idea al azar
+                </button>
+              </div>
+              <p class="spotlight-reason" id="spotlight-reason"></p>
+              <h2 class="spotlight-title" id="spotlight-title"></h2>
+              <p class="spotlight-summary" id="spotlight-summary"></p>
+              <p class="spotlight-tip" id="spotlight-tip"></p>
+              <div class="spotlight-footer">
+                <div class="spotlight-meta" id="spotlight-meta"></div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-spotlight-done">
+                  Marcar como hecha
+                </button>
+              </div>
+            </article>
+
+            <!-- Temporizador rápido de pausa para calmar la situación -->
+            <article class="calm-timer-card" aria-labelledby="calm-timer-title">
+              <div class="calm-timer-copy">
+                <h2 class="calm-timer-title" id="calm-timer-title">Pausa para bajar la tensión</h2>
+                <p class="calm-timer-desc" id="calm-timer-status">
+                  Si el ambiente está tenso, acuerden unos minutos de calma antes de seguir hablando.
+                </p>
+              </div>
+
+              <div class="calm-timer-controls">
+                <div class="timer-presets" role="group" aria-label="Duración de la pausa">
+                  <button type="button" class="timer-preset" data-minutes="5" aria-pressed="false">
+                    5 min
+                  </button>
+                  <button type="button" class="timer-preset" data-minutes="10" aria-pressed="true">
+                    10 min
+                  </button>
+                  <button type="button" class="timer-preset" data-minutes="20" aria-pressed="false">
+                    20 min
+                  </button>
+                </div>
+
+                <div class="timer-readout-row">
+                  <span class="timer-clock" id="calm-timer-clock">10:00</span>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-timer-toggle">
+                    Iniciar pausa
+                  </button>
+                  <button type="button" class="btn btn-subtle btn-sm" id="btn-timer-reset">
+                    Reiniciar
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Catálogo con filtros -->
+            <div class="section-header">
+              <h2 class="section-title">Recomendaciones y actividades</h2>
+              <span class="list-meta" id="ideas-meta">0 probadas</span>
+            </div>
+
+            <div class="ideas-filter-bar" role="search" aria-label="Filtrar recomendaciones y actividades">
+              <div class="mode-pills" role="group" aria-label="Objetivo de la actividad">
+                <button
+                  type="button"
+                  class="mode-pill"
+                  data-mode="all"
+                  aria-pressed="true"
+                >
+                  Todas
+                </button>
+                <button
+                  type="button"
+                  class="mode-pill"
+                  data-mode="calm"
+                  aria-pressed="false"
+                >
+                  Calmar la situación
+                </button>
+                <button
+                  type="button"
+                  class="mode-pill"
+                  data-mode="fun"
+                  aria-pressed="false"
+                >
+                  Pasar un buen rato
+                </button>
+              </div>
+
+              <div class="ideas-secondary-filters">
+                <div class="search-field">
+                  <svg
+                    class="search-icon"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <label for="ideas-search" class="sr-only">Buscar actividad o recomendación</label>
+                  <input
+                    type="search"
+                    id="ideas-search"
+                    class="input-control"
+                    placeholder="Buscar consejo, plan o lugar..."
+                    autocomplete="off"
+                  />
+                </div>
+
+                <div class="filter-select-wrap">
+                  <label for="ideas-place" class="sr-only">Filtrar por lugar</label>
+                  <select id="ideas-place" class="select-control">
+                    <option value="all">Todos los lugares</option>
+                    <option value="En casa">En casa</option>
+                    <option value="Afuera">Afuera</option>
+                    <option value="Cualquier lugar">Cualquier lugar</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="ideas-grid" id="ideas-grid"></div>
+
+            <div class="empty-state" id="ideas-empty" hidden>
+              <h3 class="empty-state-title">No hay actividades con esos filtros</h3>
+              <p class="empty-state-text">
+                Prueba quitando la búsqueda o cambiando el filtro de lugar para ver más opciones.
+              </p>
+              <div class="empty-state-actions">
+                <button type="button" class="btn btn-subtle btn-sm" id="btn-clear-idea-filters">
+                  Ver todas las ideas
+                </button>
+              </div>
             </div>
           </div>
         </section>

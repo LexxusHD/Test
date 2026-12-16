@@ -103,7 +103,8 @@
         partnerB: 'Persona 2',
         startDate: ''
       },
-      fights: []
+      fights: [],
+      completedIdeas: []
     };
   }
 
@@ -186,10 +187,24 @@
       }
     }
 
+    const completedIdeas = [];
+    const seenIdeaIds = new Set();
+    if (Array.isArray(raw.completedIdeas)) {
+      for (let i = 0; i < raw.completedIdeas.length; i += 1) {
+        const rawId = raw.completedIdeas[i];
+        if (typeof rawId !== 'string') continue;
+        const cleanId = rawId.trim().slice(0, 80);
+        if (!cleanId || seenIdeaIds.has(cleanId)) continue;
+        seenIdeaIds.add(cleanId);
+        completedIdeas.push(cleanId);
+      }
+    }
+
     return {
       version: 1,
       couple,
-      fights
+      fights,
+      completedIdeas
     };
   }
 
@@ -298,6 +313,27 @@
     return {
       ...current,
       couple: sanitizeCouple(merged)
+    };
+  }
+
+  function toggleCompletedIdea(state, ideaId) {
+    const current = sanitizeState(state);
+    const cleanId = typeof ideaId === 'string' ? ideaId.trim().slice(0, 80) : '';
+    if (!cleanId) {
+      return { state: current, completed: false };
+    }
+
+    const exists = current.completedIdeas.includes(cleanId);
+    const nextCompletedIdeas = exists
+      ? current.completedIdeas.filter((id) => id !== cleanId)
+      : [...current.completedIdeas, cleanId];
+
+    return {
+      state: {
+        ...current,
+        completedIdeas: nextCompletedIdeas
+      },
+      completed: !exists
     };
   }
 
@@ -419,7 +455,8 @@
         partnerB: 'Mateo',
         startDate: toLocalDateInputValue(anniversary)
       },
-      fights
+      fights,
+      completedIdeas: ['calm-pausa-20', 'fun-paseo-sin-pantalla']
     };
   }
 
@@ -439,6 +476,7 @@
     updateFight,
     deleteFight,
     updateCouple,
+    toggleCompletedIdea,
     createDemoState
   };
 });

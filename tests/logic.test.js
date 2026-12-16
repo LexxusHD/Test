@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 const Store = require('../js/store.js');
 const Stats = require('../js/stats.js');
+const Ideas = require('../js/ideas.js');
 
 test('createDefaultState, addFight, updateFight, deleteFight y updateCouple', () => {
   const now = new Date(2026, 2, 15, 20, 30, 0);
@@ -335,3 +336,71 @@ test('createDemoState genera datos de ejemplo válidos y consistentes', () => {
   assert.ok(metrics.pendingCount >= 1);
   assert.ok(metrics.currentPeaceDays >= 0);
 });
+
+test('TreguaIdeas filtra por modo, lugar y búsqueda sin tildes, y da sugerencia contextual', () => {
+  const all = Ideas.getAllIdeas();
+  assert.ok(all.length >= 16);
+
+  const calmOnly = Ideas.filterIdeas(all, { mode: 'calm' });
+  const funOnly = Ideas.filterIdeas(all, { mode: 'fun' });
+  assert.ok(calmOnly.length >= 6);
+  assert.ok(funOnly.length >= 6);
+  assert.ok(calmOnly.every((i) => i.mode === 'calm'));
+  assert.ok(funOnly.every((i) => i.mode === 'fun'));
+
+  const outdoor = Ideas.filterIdeas(all, { place: 'Afuera' });
+  assert.ok(outdoor.length >= 3);
+  assert.ok(outdoor.every((i) => i.place === 'Afuera'));
+
+  // Accent-insensitive search
+  const search = Ideas.filterIdeas(all, { query: 'musica' });
+  assert.ok(search.length >= 1);
+
+  // Contextual suggestion prioritizes calm when there is a pending fight
+  const pendingState = {
+    fights: [
+      { id: 'f1', date: '2026-03-10T20:00', category: 'Comunicación', resolved: false }
+    ]
+  };
+  const calmSuggestion = Ideas.getContextualSuggestion(pendingState);
+  assert.equal(calmSuggestion.tone, 'calm');
+  assert.equal(calmSuggestion.idea.mode, 'calm');
+
+  // Contextual suggestion prioritizes fun when all fights are resolved
+  const resolvedState = {
+    fights: [
+      { id: 'f1', date: '2026-03-10T20:00', category: 'Comunicación', resolved: true }
+    ]
+  };
+  const funSuggestion = Ideas.getContextualSuggestion(resolvedState);
+  assert.equal(funSuggestion.tone, 'fun');
+  assert.equal(funSuggestion.idea.mode, 'fun');
+
+  // Random pick avoids excluded ID when possible
+  const randomPicked = Ideas.pickRandomIdea('calm', calmOnly[0].id, () => 0);
+  assert.notEqual(randomPicked.id, calmOnly[0].id);
+
+  // Countdown formatting
+  assert.equal(Ideas.formatCountdown(600), '10:00');
+  assert.equal(Ideas.formatCountdown(65), '01:05');
+  assert.equal(Ideas.formatCountdown(-5), '00:00');
+});
+
+test('Store.toggleCompletedIdea marca, desmarca y sanitiza actividades realizadas', () => {
+  let state = Store.createDefaultState();
+  assert.deepEqual(state.completedIdeas, []);
+
+  const first = Store.toggleCompletedIdea(state, 'calm-pausa-20');
+  assert.equal(first.completed, true);
+  assert.deepEqual(first.state.completedIdeas, ['calm-pausa-20']);
+
+  const second = Store.toggleCompletedIdea(first.state, 'calm-pausa-20');
+  assert.equal(second.completed, false);
+  assert.deepEqual(second.state.completedIdeas, []);
+
+  const sanitized = Store.sanitizeState({
+    completedIdeas: ['fun-noche-juegos', '', 123, 'fun-noche-juegos', '  calm-abrazo-20  ']
+  });
+  assert.deepEqual(sanitized.completedIdeas, ['fun-noche-juegos', 'calm-abrazo-20']);
+});
+

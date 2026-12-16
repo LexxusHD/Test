@@ -9,6 +9,7 @@ Aplicación web ligera, privada y sin dependencias externas para llevar el conte
 - **Seguimiento de reconciliaciones**: marca cada episodio como pendiente o reconciliado, registra quién dio el primer paso y anota el acuerdo alcanzado.
 - **Indicadores clave**: días seguidos en paz, mejor racha histórica, comparación mensual y porcentaje de episodios resueltos.
 - **Vista de patrones**: frecuencia de los últimos 6 meses, motivos más repetidos, distribución de intensidad e iniciativa para reconciliarse.
+- **Ideas para calmarse y disfrutar en pareja**: recomendaciones para bajar la tensión (con temporizador de pausa de 5, 10 o 20 min) y actividades para pasar un buen rato, con sugerencia contextual, filtros por objetivo/lugar y registro de actividades realizadas.
 - **Búsqueda y filtros**: búsqueda tolerante a tildes, filtro por categoría y estado (*Todas*, *Pendientes*, *Resueltas*).
 - **Privacidad local y respaldo JSON**: toda la información se guarda en `localStorage` del navegador, con exportación e importación en `.json` desde **Ajustes**.
 
@@ -22,6 +23,7 @@ Aplicación web ligera, privada y sin dependencias externas para llevar el conte
 ├── js/
 │   ├── store.js        # Persistencia en localStorage, validación y datos de ejemplo
 │   ├── stats.js        # Cálculos de rachas, métricas, desgloses y filtros
+│   ├── ideas.js        # Catálogo de recomendaciones, actividades y sugerencia contextual
 │   └── app.js          # Controlador de interfaz, eventos y exportación/importación
 ├── tests/
 │   └── logic.test.js   # Pruebas unitarias con node:test
